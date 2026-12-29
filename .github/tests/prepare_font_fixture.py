@@ -2,7 +2,7 @@
 """Use the actual font-fix CSS and the original shared fonts for browser regression checks."""
 from pathlib import Path
 import urllib.request
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 FIXTURE=ROOT/'_preview'
 files={
  'cn/media/css/fonts.css':'https://raw.githubusercontent.com/dustincys/cn/dd23af37c5df331c7548fcacab29ee0c48b2d590/media/css/fonts.css',

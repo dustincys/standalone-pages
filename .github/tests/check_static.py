@@ -2,13 +2,10 @@
 """Check local dependencies for the static presentation site. No pip packages required."""
 from html.parser import HTMLParser
 from pathlib import Path
-import json
-import posixpath
 import re
-import sys
 from urllib.parse import unquote,urljoin,urlsplit
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 # This archived page already lacks its provider's embed script in the input repository.
 KNOWN_MISSING={('weather/index.html','weather/embed.min.js')}
 
@@ -24,7 +21,7 @@ class Dependencies(HTMLParser):
 
 
 def run():
-    excluded={'.git','node_modules','_preview','playwright-report','test-results'}
+    excluded={'.git','.github','node_modules','_preview','playwright-report','test-results'}
     public=lambda p:not any(part in excluded for part in p.relative_to(ROOT).parts)
     errors=[];known=[];checked=set();html=[p for p in ROOT.rglob('*.html') if public(p)]
     def target(url,source):
@@ -46,14 +43,11 @@ def run():
     for name in ['index.html','ailab.html','gpt2org_elfeed.html']:
         text=(ROOT/'slides'/name).read_text()
         if text.count('reveal-deck.js')!=1:errors.append('Missing/duplicate common bootstrap: '+name)
-    manifest_file=ROOT/'assets/image-manifest.json'
-    if manifest_file.exists():
-        manifest=json.loads(manifest_file.read_text())
-        for record in manifest['images']:
-            if not record['url'].startswith('https://media.yanshuo.site/'):errors.append('Non-proxy image target')
-        for name in ['datascience.md','ailab.md','gpt2org_elfeed.md']:
-            text=(ROOT/'slides'/name).read_text()
-            if re.search(r'https://cdn\.jsdelivr\.net/gh/[^\s\"\'<>]+\.(?:png|jpe?g|gif)',text):errors.append('Unmigrated presentation image: '+name)
+    for name in ['datascience.md','ailab.md','gpt2org_elfeed.md']:
+        text=(ROOT/'slides'/name).read_text()
+        for url in re.findall(r'https?://[^\s"<>)]*?\.(?:png|jpe?g|gif|svg)\b',text,re.I):
+            if not url.startswith('https://media.yanshuo.site/'):
+                errors.append('Unmigrated image in '+name+': '+url)
     if errors:raise SystemExit('\n'.join(sorted(set(errors))))
     print(f'PASS: {len(html)} HTML pages; {len(checked)} local dependencies; common deck bootstrap')
     if known:print('Existing archived-page missing dependency: '+', '.join(known))

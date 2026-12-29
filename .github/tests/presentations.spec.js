@@ -1,5 +1,27 @@
 const {test, expect} = require('@playwright/test');
 
+const path = require('node:path');
+const root = path.resolve(__dirname, '../..');
+
+// Fulfill requests from the checkout without opening a listening port.
+test.beforeEach(async ({page}) => {
+  await page.route('https://pages.test/**', route => {
+    const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
+    const base = /^\/(cn|fontmin)\//.test(pathname) ? path.join(root, '_preview') : root;
+    const file = path.resolve(base, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+    if (!file.startsWith(base + path.sep)) return route.abort();
+    return route.fulfill({path: file});
+  });
+});
+
+for (const chart of ['3DHeart', '3D-Power', 'myPlans', 'nightUsage']) {
+  test('Plotly: ' + chart, async ({page}) => {
+    await page.goto('/' + chart + '.html');
+    await expect(page).toHaveURL('/plotly/' + chart + '/');
+    await page.waitForFunction(() => document.querySelector('.js-plotly-plot')?._fullLayout);
+  });
+}
+
 const decks = [
   ['index.html', 'Data science engineering'],
   ['ailab.html', '科研智能体'],
@@ -38,6 +60,6 @@ test('shared fonts load without a cross-origin Pages redirect', async ({page},te
   await page.evaluate(async()=>{await document.fonts.load('20px SentyPea');await document.fonts.load('20px SentySnow');await document.fonts.ready;});
   expect(await page.evaluate(()=>document.fonts.check('20px SentyPea')&&document.fonts.check('20px SentySnow'))).toBe(true);
   expect(responses).toHaveLength(2);
-  expect(responses.every(r=>r.url.startsWith('http://127.0.0.1:8765/fontmin/')&&r.status===200)).toBe(true);
+  expect(responses.every(r=>r.url.startsWith('https://pages.test/fontmin/')&&r.status===200)).toBe(true);
   await testInfo.attach('menu-fonts', {body: await page.screenshot(),contentType:'image/png'});
 });

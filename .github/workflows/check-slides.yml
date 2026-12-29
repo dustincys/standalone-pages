@@ -1,7 +1,7 @@
 name: Check static slides and font regression
 on:
   push:
-    branches: [refactor/slide-assets]
+    branches: [master]
   pull_request:
     branches: [master]
 permissions:
@@ -10,6 +10,9 @@ jobs:
   browser-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .github/tests
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,14 +21,15 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: .github/tests/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox
-      - run: python3 scripts/prepare_font_fixture.py
+      - run: python3 prepare_font_fixture.py
       - run: npm test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: slide-browser-report
           path: |
-            playwright-report/
-            test-results/
+            .github/tests/playwright-report/
+            .github/tests/test-results/

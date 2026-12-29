@@ -1,45 +1,31 @@
-# 幻灯片与演示
+# 独立页面与幻灯片
 
-发布仓库为 `dustincys/standalone-pages`，分支为 `master`。自定义域名为 https://slide.yanshuo.site/ ，项目地址为 https://dustincys.github.io/standalone-pages/ 。
+`dustincys/standalone-pages` 从 `master` 发布到 [演示站](https://slide.yanshuo.site/)。根目录的 `index.html` 是目录页。
 
-## 内容与运行资源
+- `slides/` 包含 Reveal.js 和三份课件。`index.html` 读取 `datascience.md`，另两个入口分别读取 `ailab.md` 和 `gpt2org_elfeed.md`。保留 Markdown 的分页空行。
+- `plotly/` 包含 3DHeart、3D-Power、myPlans、nightUsage。四个页面从同级的 `assets/` 读取共享脚本与样式。复制时一并保留该目录。
+- 其他独立页面使用各自目录的 `index.html`。旧 HTML 入口、旧图表目录和 `data-science-engineering/` 仅用于跳转，保留查询参数和页码。
 
-每个独立页面使用同名目录中的 `index.html`。根目录的旧 HTML 入口和 `data-science-engineering/` 只负责兼容跳转，保留查询参数和页码。
+## 图片
 
-`slides/index.html` 读取 `datascience.md`。整个 `slides/` 可独立放到 HTTP 服务器上。
+已归档图片存放在 [image-archive 的月度 Release](https://github.com/dustincys/image-archive/releases)。页面使用 `https://media.yanshuo.site/<月份>/img-<SHA256>.<扩展名>`。礼物页先获取图片再创建 Blob URL，供画布读取像素。历史测序页面和 R 包页面中未能恢复的外部图片仍保留原引用。
 
-- `slides/index.html`、`ailab.html`、`gpt2org_elfeed.html` 是三个演示入口，各自加载同目录的 Markdown。保留这些公开路径和 Markdown 中的分页分隔符。
-- `slides/reveal-deck.js` 维护共同的初始化配置。入口文件只维护各自标题、主题与 Markdown 文件名。
-- `slides/dist/` 与 `plugin/` 只保留实际使用的 Reveal.js 4.5.0 浏览器发行文件及字体。保留旧运行资源路径，避免已打开页面或缓存入口失效。MIT 许可在 `slides/LICENSE`。
-- 自定义的紧凑白色主题继续保留。原来的整套框架源码、示例、上游测试与 npm 构建配置从展示仓库移除。
-- `3DHeart/`、`3D-Power/`、`myPlans/` 和 `nightUsage/` 下的 index.html 各自保留图表数据，共用 `assets/plotly/` 下的脚本和样式。单独复制页面时需同时复制该目录并保留相对路径。
-- 图片使用现有 `dustincys/image-archive` 的月度 release，展示地址使用 `https://media.yanshuo.site/<月份>/img-<SHA256>.<扩展名>`。迁移清单记录原地址、哈希、新地址和仍无法恢复的历史来源。
+## 检查
 
-## 维护和检查
-
-不需要 npm 构建。`.nojekyll` 保证 Markdown 和 Reveal 资源作为静态文件提供。
+静态网站无需构建。GitHub Actions 工作流位于 `.github/workflows/`，测试从本地文件响应浏览器请求，不启动服务器。运行静态检查只需 Python 3。
 
 ```sh
-python3 scripts/check_static.py
-python3 -m http.server 8000
-# 打开 http://127.0.0.1:8000/slides/
+python3 .github/tests/check_static.py
 ```
 
-浏览器通过 HTTP 获取 Markdown，不要直接用 `file://` 打开演示。修改页面后检查三份演示的前进/后退、页码 hash、代码高亮、演讲者视图，并检查图片清单中的代理地址。
-
-## 自动浏览器检查
-
-运行资源本身不需要 npm 构建；npm 依赖只用于测试。CI 使用 Chromium 和 Firefox，分别测试桌面、手机视口中的演示导航与共享字体加载。字体回归夹具直接读取本次 CN 修复提交中的实际 CSS 和门户原字体，不模拟字体响应。
+运行完整检查需要 Node.js 和 Playwright。字体检查使用主站与中文站的固定版本文件。
 
 ```sh
+cd .github/tests
 npm ci
 npx playwright install chromium firefox
-python3 scripts/prepare_font_fixture.py
+python3 prepare_font_fixture.py
 npm test
 ```
 
-每个浏览器检查都保留截图报告。外部 Font Awesome kit 在测试中被隔离；图片已另行通过真实代理 GET 和 SHA256 核对。
-
-根目录的小型旧图标和 `code_backup.png` 也已归档，但保留原公开文件路径用于兼容旧链接。`gift/index.html` 中用于 canvas 的内嵌 PNG 保留原样，归档副本记录在清单中。15 个早期测序资料图源当前无法取得，保留原引用并逐项记录失败原因；不会用无法验证的图片替换。
-
-旧天气嵌入页原本缺少服务商的 `embed.min.js`，静态检查将其单独报告。旧 Slidy 演示的 W3C 资源改用 HTTPS，退休的 MathJax CDN 改为完整的 2.7.1 发行地址。四份 Plotly 导出和粒子动画页面均保留原始内容。
+天气页原有的 `embed.min.js` 缺失，检查会单独提示。
