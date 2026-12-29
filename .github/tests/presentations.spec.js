@@ -16,8 +16,7 @@ test.beforeEach(async ({page}) => {
 
 for (const chart of ['3DHeart', '3D-Power', 'myPlans', 'nightUsage']) {
   test('Plotly: ' + chart, async ({page}) => {
-    await page.goto('/' + chart + '.html');
-    await expect(page).toHaveURL('/plotly/' + chart + '/');
+    await page.goto('/standalone-html/' + chart + '/');
     await page.waitForFunction(() => document.querySelector('.js-plotly-plot')?._fullLayout);
   });
 }

@@ -3,8 +3,8 @@
 `dustincys/standalone-pages` 从 `master` 发布到 [演示站](https://slide.yanshuo.site/)。根目录的 `index.html` 是目录页。
 
 - `slides/` 包含 Reveal.js 和三份课件。`index.html` 读取 `datascience.md`，另两个入口分别读取 `ailab.md` 和 `gpt2org_elfeed.md`。保留 Markdown 的分页空行。
-- `plotly/` 包含 3DHeart、3D-Power、myPlans、nightUsage。四个页面从同级的 `assets/` 读取共享脚本与样式。复制时一并保留该目录。
-- 其他独立页面使用各自目录的 `index.html`。旧 HTML 入口、旧图表目录和 `data-science-engineering/` 仅用于跳转，保留查询参数和页码。
+- `standalone-html/` 下每个目录包含一个页面的 `index.html` 和该页面使用的本地资源。例如 `standalone-html/3DHeart/assets/` 包含该图表的脚本与样式，可以连同页面整个复制。
+- 新增独立页面时，在根目录的 `index.html` 添加指向 `standalone-html/页面名/` 的链接。博客嵌入也使用该目录地址。
 
 ## 图片
 

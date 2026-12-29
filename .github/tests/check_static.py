@@ -7,7 +7,7 @@ from urllib.parse import unquote,urljoin,urlsplit
 
 ROOT=Path(__file__).resolve().parents[2]
 # This archived page already lacks its provider's embed script in the input repository.
-KNOWN_MISSING={('weather/index.html','weather/embed.min.js')}
+KNOWN_MISSING={('standalone-html/weather/index.html','standalone-html/weather/embed.min.js')}
 
 class Dependencies(HTMLParser):
     def __init__(self,text):
@@ -27,6 +27,10 @@ def run():
     def target(url,source):
         if url.startswith(('data:','#','http:','https:','//')):return
         path=unquote(urlsplit(urljoin('/'+source,url)).path).lstrip('/')
+        if source.startswith('standalone-html/'):
+            folder = source.split('/')[1]
+            if not path.startswith(f'standalone-html/{folder}/'):
+                errors.append(f'{source} depends on another directory: {url}')
         candidate=ROOT/path
         if candidate.is_dir():candidate/='index.html'
         checked.add(path)
