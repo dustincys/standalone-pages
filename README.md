@@ -8,7 +8,7 @@
 - `assets/js/reveal-deck.js` 维护共同的初始化配置。入口文件只维护各自标题、主题与 Markdown 文件名。
 - `data-science-engineering/dist/` 与 `plugin/` 只保留实际使用的 Reveal.js 4.5.0 浏览器发行文件及字体。保留旧运行资源路径，避免已打开页面或缓存入口失效。MIT 许可在 `data-science-engineering/LICENSE`。
 - 自定义的紧凑白色主题继续保留。原来的整套框架源码、示例、上游测试与 npm 构建配置从展示仓库移除。
-- 根目录的交互图表是已经导出的静态产物；图表数据和内嵌库不改写。四个重复的 `*_files/` 目录没有被导出的页面引用，因此移除。
+- 根目录的 `3DHeart.html`、`3D-Power.html`、`myPlans.html` 和 `nightUsage.html` 各自保留图表数据，共用 `assets/plotly/` 下的脚本和样式。单独复制页面时需同时复制该目录并保留相对路径。
 - 图片使用现有 `dustincys/image-archive` 的月度 release，展示地址使用 `https://media.yanshuo.site/<月份>/img-<SHA256>.<扩展名>`。迁移清单记录原地址、哈希、新地址和仍无法恢复的历史来源。
 
 ## 维护和检查
