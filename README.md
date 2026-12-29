@@ -1,6 +1,6 @@
 # 幻灯片与演示
 
-发布仓库为 `dustincys/slides`，分支为 `master`。默认地址是 https://dustincys.github.io/slides/；当前 CNAME `slide.yanshuo.site` 保留。仓库名是复数 **slides**，不是 `/slide/`。
+发布仓库为 `dustincys/standalone-pages`，分支为 `master`。自定义域名为 https://slide.yanshuo.site/ ，项目地址为 https://dustincys.github.io/standalone-pages/ 。
 
 ## 内容与运行资源
 
