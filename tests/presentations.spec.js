@@ -11,7 +11,7 @@ for (const [file,title] of decks) {
     page.on('pageerror',error=>errors.push(error.message));
     // Third-party icon kits are outside the static site's navigation/resource contract.
     await page.route('https://kit.fontawesome.com/**',r=>r.fulfill({body:'',contentType:'application/javascript'}));
-    await page.goto('/data-science-engineering/'+file, {waitUntil:'domcontentloaded'});
+    await page.goto('/slides/'+file, {waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.Reveal && Reveal.isReady());
     await expect(page).toHaveTitle(new RegExp(title));
     expect(await page.evaluate(()=>Reveal.getSlides().length)).toBeGreaterThan(5);
